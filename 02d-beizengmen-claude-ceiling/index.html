@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#2a0618">
+  <title>2027羊年：压岁钱倍增门</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div id="app">
+    <canvas id="game-canvas"></canvas>
+    <div id="speed-lines"></div>
+    <div id="vignette"></div>
+    <div id="flash-layer"></div>
+    <div id="fx-layer"></div>
+
+    <div id="hud-top">
+      <div class="seal" id="hud-stage"><span id="hud-stage-num">1</span><small>关</small></div>
+      <button class="capsule" id="hud-energy-btn" type="button"><span data-icon="lantern"></span><b id="hud-energy">5/5</b><i id="hud-energy-timer"></i><span class="plus" data-icon="plus"></span></button>
+      <div class="capsule" id="hud-coins-pill"><span data-icon="coin"></span><b id="hud-coins">0</b></div>
+      <button class="round-btn" id="btn-mute" type="button" aria-label="声音"><span id="mute-ico" data-icon="gong"></span></button>
+    </div>
+
+    <div id="hud-progress"><div class="rope"><div id="hud-progress-fill"></div></div><span class="mk" id="progress-sheep" data-icon="sheep"></span><span class="end" data-icon="nian"></span></div>
+
+    <div id="boss-bar" class="hidden">
+      <span class="boss-ico" data-icon="nian"></span>
+      <div class="boss-main">
+        <div class="boss-name"><b id="boss-name">年兽</b><span id="boss-hp-text">HP</span></div>
+        <div class="boss-track"><div id="boss-bar-lag"></div><div id="boss-bar-fill"></div><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i></div>
+      </div>
+    </div>
+
+    <div id="squad-badge"><span data-icon="sheep"></span><b id="sheep-count">5</b></div>
+
+    <div id="stage-banner"><div class="t1" id="stage-banner-t1">第 1 关</div><div class="t2" id="stage-banner-t2"></div></div>
+    <div id="callout"><div class="c1" id="callout-t1"></div><div class="c2" id="callout-t2"></div></div>
+    <div id="crit-banner">全军金色贯通暴击</div>
+
+    <div id="hint">
+      <div class="hand" data-icon="hand"></div>
+      <div id="hint-text">按住左右拖动 · 冲锋！</div>
+    </div>
+
+    <div id="bottom-bar">
+      <button class="up-card" id="btn-up-sheep" type="button">
+        <span class="uc-ico" data-icon="sheep"></span>
+        <span class="uc-name">初始福羊 <em id="up-sheep-lv">Lv.1</em></span>
+        <span class="uc-sub">开局 +2 只</span>
+        <span class="uc-cost"><span data-icon="coin"></span><b id="up-sheep-cost">45</b></span>
+      </button>
+      <button class="up-card" id="btn-up-fire" type="button">
+        <span class="uc-ico" data-icon="ingot"></span>
+        <span class="uc-name">元宝火力 <em id="up-fire-lv">Lv.1</em></span>
+        <span class="uc-sub">伤害 · 射速提升</span>
+        <span class="uc-cost"><span data-icon="coin"></span><b id="up-fire-cost">55</b></span>
+      </button>
+      <button class="up-card boost" id="btn-boost" type="button">
+        <span class="uc-ico" id="boost-ico" data-icon="boost"></span>
+        <span class="uc-name" id="boost-name">黄金神装</span>
+        <span class="uc-sub" id="boost-sub">+12 神羊 · 双倍弹幕</span>
+        <span class="uc-cost ad"><span class="ad-ico" data-icon="play"></span><b id="boost-cta">免费试用</b></span>
+      </button>
+    </div>
+
+    <div class="modal hidden" id="modal-win">
+      <div class="card envelope">
+        <div class="flap"></div>
+        <div class="env-seal"><span>胜</span></div>
+        <h2 id="win-title">年兽被轰碎！</h2>
+        <div class="stat-row">
+          <div class="stat"><b id="win-sheep">0</b><span>最高集结福羊</span></div>
+          <div class="stat"><b id="win-reward">+0</b><span>本关压岁金币</span></div>
+        </div>
+        <button class="btn gold" id="btn-triple" type="button"><span class="ad-ico" data-icon="play"></span>暴击领 3 倍压岁金币 <em id="triple-amount">+0</em></button>
+        <button class="btn red" id="btn-single" type="button">单倍领取 · 下一关</button>
+        <button class="btn ghost" id="btn-poster" type="button"><span data-icon="camera"></span>生成 3:4 羊年战绩卡</button>
+      </div>
+    </div>
+
+    <div class="modal hidden" id="modal-fail">
+      <div class="card scroll">
+        <div class="rod top"></div>
+        <div class="scroll-body">
+          <div class="big-ico" data-icon="nian"></div>
+          <h2 id="fail-title">差一点点！</h2>
+          <p id="fail-desc"></p>
+          <button class="btn gold" id="btn-revive" type="button"><span class="ad-ico" data-icon="play"></span>空降 +35 只黄金神羊续战</button>
+          <button class="btn ghost dark" id="btn-retry" type="button">重新挑战</button>
+        </div>
+        <div class="rod bottom"></div>
+      </div>
+    </div>
+
+    <div class="modal hidden" id="modal-energy">
+      <div class="card scroll">
+        <div class="rod top"></div>
+        <div class="scroll-body">
+          <div class="big-ico" data-icon="lantern"></div>
+          <h2>补充挑战体力</h2>
+          <p id="energy-desc">体力用于开启挑战，每 6 分钟自动回复 1 点。</p>
+          <button class="btn gold" id="btn-energy-ad" type="button"><span class="ad-ico" data-icon="play"></span>补充 +3 点挑战体力</button>
+          <button class="btn ghost dark" id="btn-energy-close" type="button">稍后再说</button>
+        </div>
+        <div class="rod bottom"></div>
+      </div>
+    </div>
+
+    <div class="modal hidden" id="modal-poster">
+      <div class="card poster-card">
+        <img id="poster-img" alt="2027羊年战绩卡">
+        <button class="btn gold" id="btn-save-poster" type="button">保存战绩卡到相册</button>
+        <button class="btn ghost" id="btn-close-poster" type="button">返回</button>
+      </div>
+    </div>
+
+    <div class="modal hidden" id="modal-mock-ad">
+      <div class="card scroll small">
+        <div class="rod top"></div>
+        <div class="scroll-body">
+          <h2>激励视频（本地模拟）</h2>
+          <p id="mock-ad-slot">激励奖励</p>
+          <div id="mock-ad-countdown">2</div>
+          <p>倒计时结束自动发放奖励</p>
+        </div>
+        <div class="rod bottom"></div>
+      </div>
+    </div>
+
+    <div id="toast"></div>
+  </div>
+
+  <script defer src="./platform-build-config.js"></script>
+  <script defer src="./platform-adapter.js"></script>
+  <script defer src="./game.bundle.js"></script>
+</body>
+</html>
