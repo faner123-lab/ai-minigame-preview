@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>2027羊年迎春：脆皮流心金元宝</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <!-- 顶部经济与关卡状态栏 -->
+    <header class="hud-top">
+      <div class="hud-pill coin-pill" id="coin-pill" title="点击打开新春强化铺">
+        <span class="pill-icon">🪙</span>
+        <span id="hud-coins">0</span>
+      </div>
+      <div class="hud-stage">
+        <span class="stage-badge" id="hud-stage-label">第 1 关 · 初试福气</span>
+        <div class="timer-bar-wrap">
+          <div class="timer-bar-fill" id="hud-timer-fill"></div>
+        </div>
+      </div>
+      <div class="hud-pill energy-pill" id="btn-energy" title="挑战体力">
+        <span class="pill-icon">⚡</span>
+        <span id="hud-energy">5</span>
+        <span class="pill-plus">+</span>
+      </div>
+    </header>
+
+    <!-- 核心互动舞台（首屏0遮罩、0.1秒即在动态呼吸，单击即可开玩） -->
+    <main class="stage-wrap" id="stage-wrap">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- 顶部目标进度与暴击提示 -->
+      <div class="goal-overlay">
+        <div class="goal-title" id="goal-title">狂戳捏爆脆皮金元宝！流心满槽即通关</div>
+        <div class="goal-progress-track">
+          <div class="goal-progress-fill" id="goal-progress-fill"></div>
+          <span class="goal-progress-text" id="goal-progress-text">0 / 100</span>
+        </div>
+      </div>
+
+      <!-- 首屏极简浮动引导（第一次点击后自动淡出，不阻挡任何点击） -->
+      <div class="first-tap-hint" id="first-tap-hint">
+        <span class="finger-pulse">👆</span>
+        <span id="first-tap-text">单指连戳脆皮 · 听咔嚓爆浆声！</span>
+      </div>
+    </main>
+
+    <!-- 底部轻养成与开局神装栏 -->
+    <footer class="hud-bottom">
+      <button type="button" class="upgrade-btn" id="btn-upg-power">
+        <span class="upg-title">🔨 脆皮重锤 Lv.<strong id="lvl-power">1</strong></span>
+        <span class="upg-cost">🪙 <span id="cost-power">50</span></span>
+      </button>
+      <button type="button" class="upgrade-btn" id="btn-upg-mult">
+        <span class="upg-title">🧧 压岁倍率 Lv.<strong id="lvl-mult">1</strong></span>
+        <span class="upg-cost">🪙 <span id="cost-mult">80</span></span>
+      </button>
+      <button type="button" class="upgrade-btn boost-btn" id="btn-start-boost">
+        <span class="upg-title" id="label-boost-title">🔥 神装暴击</span>
+        <span class="upg-cost" id="label-boost-sub">免费试用1局</span>
+      </button>
+    </footer>
+
+    <!-- 弹窗 1：第3关微挫败复活+清屏钩子 (revive) -->
+    <div class="modal-mask hidden" id="modal-revive">
+      <div class="modal-card">
+        <div class="modal-tag danger-tag">只差一点点就捏爆了！</div>
+        <h2 class="modal-title" id="revive-title">距离通关仅差 10% 福气</h2>
+        <p class="modal-desc">现在续命立得 <strong>+8 秒时间</strong> 并触发 <strong>黄金流心全屏暴击 3 秒</strong>！</p>
+        <button type="button" class="primary-cta" id="btn-revive-ad">⚡ 满血复活 + 清屏暴击</button>
+        <button type="button" class="ghost-cta" id="btn-revive-skip">残忍放弃，重新本关</button>
+      </div>
+    </div>
+
+    <!-- 弹窗 2：通关结算 + 3倍新春金币 (triple_coins) + 3:4晒图入口 -->
+    <div class="modal-mask hidden" id="modal-win">
+      <div class="modal-card">
+        <div class="modal-tag gold-tag">🎉 脆皮爆浆大吉！</div>
+        <h2 class="modal-title" id="win-title">第 1 关完美通关</h2>
+        <div class="reward-box">
+          <span>本局收获压岁金币</span>
+          <strong class="reward-num" id="win-base-coins">+120</strong>
+        </div>
+        <button type="button" class="primary-cta gold-cta" id="btn-triple-ad">🧧 暴击领 3 倍金币 (<span id="win-triple-coins">+360</span>)</button>
+        <div class="win-sub-actions">
+          <button type="button" class="secondary-cta" id="btn-open-poster">🖼️ 生成 3:4 羊年战绩卡</button>
+          <button type="button" class="ghost-cta" id="btn-win-normal">单倍收下并进下一关</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 弹窗 3：3:4 春节战绩晒图海报 (小红书/抖音裂变专用) -->
+    <div class="modal-mask hidden" id="modal-poster">
+      <div class="modal-card poster-modal-card">
+        <h3 class="modal-title">2027 丁未羊年 · 手速福气榜</h3>
+        <img id="poster-preview-img" class="poster-preview-img" alt="2027羊年战绩海报">
+        <p class="poster-tip">手机端长按图片或点击下方按钮保存相册晒分</p>
+        <div class="win-sub-actions">
+          <button type="button" class="primary-cta" id="btn-save-poster">📥 保存 3:4 高清海报</button>
+          <button type="button" class="ghost-cta" id="btn-close-poster">返回继续冲关</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 激励视频模拟播放浮层（本地调试与无SDK预览态使用） -->
+    <div class="modal-mask hidden" id="modal-mock-ad">
+      <div class="modal-card mock-ad-card">
+        <div class="mock-ad-badge">AdBridge 激励沙箱预览</div>
+        <h3 class="modal-title" id="mock-ad-slot">正在发放新春暴击奖励...</h3>
+        <div class="mock-ad-countdown" id="mock-ad-countdown">2</div>
+        <p class="modal-desc">正式上架 TapTap Dirichlet / 快手 Yoola 后自动替换为真实激励视频回调</p>
+      </div>
+    </div>
+
+    <!-- 顶部轻提示 Toast -->
+    <div class="toast hidden" id="app-toast"></div>
+  </div>
+
+  <!-- 严格无内联、无 module、纯本地按序脚本加载（100% 兼容小红书离线沙箱与双击 file://） -->
+  <script defer src="./platform-build-config.js"></script>
+  <script defer src="./platform-adapter.js"></script>
+  <script defer src="./audio-synth.js"></script>
+  <script defer src="./economy-store.js"></script>
+  <script defer src="./poster-card.js"></script>
+  <script defer src="./game.js"></script>
+</body>
+</html>
