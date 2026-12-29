@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#2a0810">
+  <title>2027羊年：聚宝盆狂吞年夜饭 3D</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div id="app">
+    <canvas id="game-canvas"></canvas>
+    <div id="startup-shell" role="status" aria-live="polite">
+      <div class="ss-card">
+        <div class="ss-bowl"></div>
+        <h1>聚宝盆狂吞年夜饭</h1>
+        <p>2027 羊年 · 年夜饭正在上桌…</p>
+      </div>
+    </div>
+    <div id="startup-fallback" class="modal hidden" role="alert">
+      <div class="card scroll small">
+        <div class="rod top"></div>
+        <div class="scroll-body">
+          <h2>画面准备受阻</h2>
+          <p id="fallback-desc">当前环境暂无法创建 3D 渲染画布，请重新加载或退出后重试。</p>
+          <button class="btn red" id="btn-fallback-reload" type="button">重新加载</button>
+        </div>
+        <div class="rod bottom"></div>
+      </div>
+    </div>
+    <div id="vignette"></div>
+    <div id="flash-layer"></div>
+    <div id="fx-layer"></div>
+
+    <div id="hud-top">
+      <button class="seal" id="hud-stage" type="button" aria-label="选关"><span id="hud-stage-num">1</span><small>关</small><i class="seal-tag">选关</i></button>
+      <button class="capsule" id="hud-energy-btn" type="button"><span data-icon="lantern"></span><b id="hud-energy">5/5</b><i id="hud-energy-timer"></i><span class="plus" data-icon="plus"></span></button>
+      <div class="capsule" id="hud-coins-pill"><span data-icon="coin"></span><b id="hud-coins">0</b></div>
+      <button class="round-btn" id="btn-mute" type="button" aria-label="声音"><span id="mute-ico" data-icon="gong"></span></button>
+    </div>
+
+    <div id="boss-bar">
+      <span class="boss-ico" data-icon="nian"></span>
+      <div class="boss-main">
+        <div class="boss-name"><b id="boss-name">偷嘴小肥兽</b><span id="boss-hp-text">火力 0 / 500</span></div>
+        <div class="boss-track">
+          <div id="bb-hp"></div>
+          <div id="bb-lag"></div>
+          <div id="bb-fire"></div>
+          <div id="bb-line"></div>
+        </div>
+        <div id="enough-badge">火力够轰了！继续清台赚超杀赏金</div>
+      </div>
+    </div>
+
+    <div id="timer" class="hidden">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" class="t-bg"/><circle cx="32" cy="32" r="27" class="t-fg" id="timer-arc"/></svg>
+      <b id="timer-num">30</b>
+    </div>
+
+    <div id="tier-chip" class="hidden">
+      <span class="ico-wrap" data-icon="bowl"></span>
+      <div class="tc-main"><b id="tier-name">口径 壹阶</b><div class="tc-bar"><i id="tier-fill"></i></div></div>
+    </div>
+    <div id="status-chips"></div>
+
+    <div id="stage-banner"><div class="t0" id="stage-banner-t0">第 1 关</div><div class="t1" id="stage-banner-t1"></div><div class="t2" id="stage-banner-t2"></div></div>
+    <div id="callout"><div class="c1" id="callout-t1"></div><div class="c2" id="callout-t2"></div></div>
+    <div id="crit-banner">张嘴暴击 ×2</div>
+
+    <div id="hint">
+      <div class="hand" data-icon="hand"></div>
+      <div id="hint-text">按住任意位置拖动 · 开吃！</div>
+    </div>
+    <div id="tap-hint" class="hidden"><span data-icon="tap"></span><b>看准年兽张嘴 · 点屏幕暴击！</b></div>
+
+    <div id="bottom-bar">
+      <button class="boost-pill" id="btn-boost" type="button">
+        <span class="bp-ico" data-icon="magnet"></span>
+        <span class="bp-txt"><b id="boost-name">开局磁铁巨盆</b><em id="boost-sub">口径 +1 阶 · 开局 3.5 秒全桌飞入</em></span>
+        <span class="bp-cta"><span class="ad-ico" data-icon="play"></span><b id="boost-cta">免费试用</b></span>
+      </button>
+      <div class="cards">
+        <button class="up-card" id="btn-up-mouth" type="button">
+          <span class="uc-ico" data-icon="bowl"></span>
+          <span class="uc-name">初始口径 <em id="up-mouth-lv">Lv.1</em></span>
+          <span class="uc-sub" id="up-mouth-sub">越吃越快长大</span>
+          <span class="uc-cost"><span data-icon="coin"></span><b id="up-mouth-cost">60</b></span>
+        </button>
+        <button class="up-card" id="btn-up-time" type="button">
+          <span class="uc-ico" data-icon="hourglass"></span>
+          <span class="uc-name">搜刮时长 <em id="up-time-lv">Lv.1</em></span>
+          <span class="uc-sub" id="up-time-sub">30.0 秒</span>
+          <span class="uc-cost"><span data-icon="coin"></span><b id="up-time-cost">50</b></span>
+        </button>
+        <button class="up-card" id="btn-up-power" type="button">
+          <span class="uc-ico" data-icon="fire"></span>
+          <span class="uc-name">炮弹威力 <em id="up-power-lv">Lv.1</em></span>
+          <span class="uc-sub" id="up-power-sub">火力 ×1.0</span>
+          <span class="uc-cost"><span data-icon="coin"></span><b id="up-power-cost">70</b></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="modal hidden" id="modal-win">
+      <div class="card envelope">
+        <div class="flap"></div>
+        <div class="env-seal"><span>吞</span></div>
+        <h2 id="win-title">连年兽都吞了！</h2>
+        <div class="win-stars" id="win-stars"></div>
+        <div class="win-star-tip" id="win-star-tip"></div>
+        <div class="stat-row">
+          <div class="stat"><b id="win-clear">0%</b><span>清台率</span></div>
+          <div class="stat"><b id="win-reward">+0</b><span>压岁金币</span></div>
+        </div>
+        <div class="win-detail" id="win-detail"></div>
+        <button class="btn gold" id="btn-triple" type="button"><span class="ad-ico" data-icon="play"></span>领 3 倍压岁金币 <em id="triple-amount">+0</em></button>
+        <button class="btn red" id="btn-single" type="button">单倍领取 · 下一关</button>
+        <button class="btn ghost" id="btn-poster" type="button"><span data-icon="camera"></span>生成 3:4 羊年饕餮战绩卡</button>
+      </div>
+    </div>
+
+    <div class="modal hidden" id="modal-fail">
+      <div class="card scroll">
+        <div class="rod top"></div>
+        <div class="scroll-body">
+          <div class="big-ico" data-icon="nian"></div>
+          <h2 id="fail-title">差一口没吞下！</h2>
+          <p id="fail-desc"></p>
+          <div class="fail-coins"><span data-icon="coin"></span><b id="fail-coins">+15 历练金币</b></div>
+          <button class="btn gold" id="btn-revive" type="button"><span class="ad-ico" data-icon="play"></span>加时 8 秒磁铁狂吸 + 黄金重炮</button>
+          <button class="btn ghost dark" id="btn-retry" type="button">领历练金币 · 去升级</button>
+        </div>
+        <div class="rod bottom"></div>
+      </div>
+    </div>
+
+    <div class="modal hidden" id="modal-energy">
+      <div class="card scroll">
+        <div class="rod top"></div>
+        <div class="scroll-body">
+          <div class="big-ico" data-icon="lantern"></div>
+          <h2>补充开席体力</h2>
+          <p id="energy-desc">每开一桌消耗 1 点体力，每 6 分钟自动回复 1 点。</p>
+          <button class="btn gold" id="btn-energy-ad" type="button"><span class="ad-ico" data-icon="play"></span>补充 +3 点开席体力</button>
+          <button class="btn ghost dark" id="btn-energy-close" type="button">稍后再说</button>
+        </div>
+        <div class="rod bottom"></div>
+      </div>
+    </div>
+
+    <div class="modal hidden" id="modal-poster">
+      <div class="card poster-card">
+        <img id="poster-img" alt="2027羊年饕餮战绩卡">
+        <button class="btn gold" id="btn-save-poster" type="button">保存战绩卡到相册</button>
+        <button class="btn ghost" id="btn-close-poster" type="button">返回</button>
+      </div>
+    </div>
+
+    <div class="modal hidden" id="modal-mock-ad">
+      <div class="card scroll small">
+        <div class="rod top"></div>
+        <div class="scroll-body">
+          <h2>激励视频（本地模拟）</h2>
+          <p id="mock-ad-slot">激励奖励</p>
+          <div id="mock-ad-countdown">2</div>
+          <p>倒计时结束自动发放奖励</p>
+        </div>
+        <div class="rod bottom"></div>
+      </div>
+    </div>
+
+    <div class="modal hidden" id="modal-levels">
+      <div class="card scroll levels">
+        <div class="rod top"></div>
+        <div class="scroll-body">
+          <h2>闯关卷轴</h2>
+          <div class="lv-list" id="lv-list"></div>
+          <button class="btn ghost dark" id="btn-levels-close" type="button">收起卷轴</button>
+        </div>
+        <div class="rod bottom"></div>
+      </div>
+    </div>
+
+    <div id="tip"><span class="tip-ico" id="tip-ico"></span><b id="tip-t1"></b><span id="tip-t2"></span></div>
+    <div id="toast"></div>
+  </div>
+
+  <script defer src="./platform-build-config.js"></script>
+  <script defer src="./platform-adapter.js"></script>
+  <script defer src="./game.bundle.js"></script>
+</body>
+</html>
