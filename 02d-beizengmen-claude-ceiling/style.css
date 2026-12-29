@@ -341,3 +341,58 @@ button { font-family: inherit; color: inherit; border: 0; background: none; padd
   background: rgba(40, 2, 14, .88); border: 1px solid rgba(255, 207, 74, .7); transition: opacity .25s, transform .25s;
 }
 #toast.show { opacity: 1; transform: translateX(-50%); }
+
+/* ---------- v3.0：选关印章 / 卷轴 / 星级 / 微提示 / 历练金 ---------- */
+button.seal { position: relative; padding: 0; color: inherit; cursor: pointer; }
+.seal-tag {
+  position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%) rotate(4deg); font-style: normal;
+  font-size: 9px; font-weight: 900; letter-spacing: 1px; padding: 0 5px; border-radius: 6px; line-height: 14px;
+  color: #6a1600; background: linear-gradient(180deg, #fff3b8, #ffc22e); white-space: nowrap;
+}
+.levels .scroll-body { max-height: 70vh; display: flex; flex-direction: column; }
+.lv-list { overflow-y: auto; margin: 0 -6px 4px; padding: 2px 6px; display: flex; flex-direction: column; gap: 7px; }
+.lv-row {
+  display: flex; align-items: center; gap: 9px; width: 100%; padding: 7px 9px; border-radius: 12px; text-align: left;
+  background: rgba(150, 80, 20, .1); border: 1.5px solid rgba(160, 90, 20, .35); color: #4a1a08;
+}
+.lv-row.cur { border-color: #c8102a; background: rgba(200, 16, 42, .1); box-shadow: inset 0 0 0 1px rgba(200, 16, 42, .3); }
+.lv-row.locked { opacity: .55; }
+.lv-emblem {
+  width: 44px; height: 44px; border-radius: 50%; flex: none; position: relative; overflow: hidden;
+  border: 2px solid #ffcf4a; box-shadow: 0 2px 6px rgba(0, 0, 0, .3);
+}
+.lv-emblem::after {
+  content: ""; position: absolute; width: 18px; height: 18px; border-radius: 50%; right: 7px; top: 7px;
+  background: var(--moon, #ffe2a0); box-shadow: 0 0 8px var(--moon, #ffe2a0);
+}
+.lv-emblem b { position: absolute; left: 0; right: 0; bottom: 3px; text-align: center; font: 900 13px var(--num); color: #fff; text-shadow: 0 1px 2px #000; }
+.lv-main { flex: 1; min-width: 0; }
+.lv-name, .lv-boss, .lv-mech { display: block; }
+.lv-name { font-size: 15px; font-weight: 900; color: #9a0a1c; }
+.lv-boss { font-size: 11.5px; color: #6a3a10; margin-top: 1px; }
+.lv-mech { font-size: 11px; color: #8a4a10; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lv-stars { display: flex; gap: 1px; flex: none; }
+.lv-stars .ico { width: 17px; height: 17px; }
+.lv-lock { width: 26px; height: 26px; flex: none; }
+.lv-lock .ico { width: 100%; height: 100%; }
+.win-stars { display: flex; justify-content: center; gap: 6px; margin: -2px 0 2px; }
+.win-stars .ico { width: 40px; height: 40px; }
+.win-stars.anim .ico { animation: starPop .5s cubic-bezier(.2, 1.8, .4, 1) backwards; }
+.win-stars.anim .ico:nth-child(2) { animation-delay: .18s; }
+.win-stars.anim .ico:nth-child(3) { animation-delay: .36s; }
+@keyframes starPop { from { transform: scale(0) rotate(-90deg); } }
+.win-star-tip { font-size: 12px; color: #ffd9b0; margin-bottom: 10px; }
+.fail-coins {
+  display: inline-flex; align-items: center; gap: 4px; margin: -4px 0 6px; padding: 3px 12px 3px 4px; border-radius: 14px;
+  background: rgba(200, 120, 20, .14); border: 1px solid rgba(180, 100, 20, .4); color: #8a3a00; font-size: 13px;
+}
+.fail-coins .ico { width: 22px; height: 22px; }
+#tip {
+  position: absolute; left: 50%; top: calc(var(--st) + 92px); z-index: 5; pointer-events: none; text-align: center;
+  transform: translate(-50%, -8px); opacity: 0; transition: opacity .3s, transform .3s; white-space: nowrap;
+  padding: 5px 14px; border-radius: 14px; background: rgba(40, 4, 18, .78); border: 1.5px solid rgba(255, 207, 74, .8);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .35);
+}
+#tip.show { opacity: 1; transform: translate(-50%, 0); }
+#tip b { display: block; font-size: 14px; color: #ffe27a; letter-spacing: 1px; }
+#tip span { display: block; font-size: 11.5px; color: #ffe8d0; margin-top: 1px; }

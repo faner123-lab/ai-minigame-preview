@@ -16,7 +16,7 @@
     <div id="fx-layer"></div>
 
     <div id="hud-top">
-      <div class="seal" id="hud-stage"><span id="hud-stage-num">1</span><small>关</small></div>
+      <button class="seal" id="hud-stage" type="button" aria-label="选关"><span id="hud-stage-num">1</span><small>关</small><i class="seal-tag">选关</i></button>
       <button class="capsule" id="hud-energy-btn" type="button"><span data-icon="lantern"></span><b id="hud-energy">5/5</b><i id="hud-energy-timer"></i><span class="plus" data-icon="plus"></span></button>
       <div class="capsule" id="hud-coins-pill"><span data-icon="coin"></span><b id="hud-coins">0</b></div>
       <button class="round-btn" id="btn-mute" type="button" aria-label="声音"><span id="mute-ico" data-icon="gong"></span></button>
@@ -69,6 +69,8 @@
         <div class="flap"></div>
         <div class="env-seal"><span>胜</span></div>
         <h2 id="win-title">年兽被轰碎！</h2>
+        <div class="win-stars" id="win-stars"></div>
+        <div class="win-star-tip" id="win-star-tip"></div>
         <div class="stat-row">
           <div class="stat"><b id="win-sheep">0</b><span>最高集结福羊</span></div>
           <div class="stat"><b id="win-reward">+0</b><span>本关压岁金币</span></div>
@@ -86,6 +88,7 @@
           <div class="big-ico" data-icon="nian"></div>
           <h2 id="fail-title">差一点点！</h2>
           <p id="fail-desc"></p>
+          <div class="fail-coins"><span data-icon="coin"></span><b id="fail-coins">+15 历练金币</b></div>
           <button class="btn gold" id="btn-revive" type="button"><span class="ad-ico" data-icon="play"></span>空降 +35 只黄金神羊续战</button>
           <button class="btn ghost dark" id="btn-retry" type="button">重新挑战</button>
         </div>
@@ -128,6 +131,19 @@
       </div>
     </div>
 
+    <div class="modal hidden" id="modal-levels">
+      <div class="card scroll levels">
+        <div class="rod top"></div>
+        <div class="scroll-body">
+          <h2>闯关卷轴</h2>
+          <div class="lv-list" id="lv-list"></div>
+          <button class="btn ghost dark" id="btn-levels-close" type="button">收起卷轴</button>
+        </div>
+        <div class="rod bottom"></div>
+      </div>
+    </div>
+
+    <div id="tip"><b id="tip-t1"></b><span id="tip-t2"></span></div>
     <div id="toast"></div>
   </div>
 
